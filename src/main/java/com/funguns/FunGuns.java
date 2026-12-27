@@ -1,5 +1,7 @@
 package com.funguns;
 
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
@@ -19,6 +21,17 @@ public class FunGuns {
     public static final RegistryObject<Item> FLAME = gun("flamethrower", GunType.FLAME);
     public static final RegistryObject<Item> FREEZE = gun("freeze_ray", GunType.FREEZE);
 
+    public static final RegistryObject<Item> SLINGSHOT =
+            ITEMS.register("slingshot", () -> new SlingshotItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> RED_BALL =
+            ITEMS.register("red_ball", () -> new Item(new Item.Properties()));
+
+    private static final DeferredRegister<EntityType<?>> ENTITIES =
+            DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, "funguns");
+    public static final RegistryObject<EntityType<RedBall>> RED_BALL_ENTITY = ENTITIES.register("red_ball",
+            () -> EntityType.Builder.<RedBall>of(RedBall::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10).build("red_ball"));
+
     private static RegistryObject<Item> gun(String name, GunType type) {
         return ITEMS.register(name, () -> new GunItem(type, new Item.Properties().stacksTo(1)));
     }
@@ -26,6 +39,7 @@ public class FunGuns {
     public FunGuns() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(bus);
+        ENTITIES.register(bus);
         bus.addListener(this::addToTab);
     }
 
@@ -35,6 +49,7 @@ public class FunGuns {
             event.accept(AK);
             event.accept(FLAME);
             event.accept(FREEZE);
+            event.accept(SLINGSHOT);
         }
     }
 }

@@ -36,6 +36,10 @@ public class GunItem extends Item {
         this.type = type;
     }
 
+    public GunType type() {
+        return type;
+    }
+
     private int ammo(ItemStack stack) {
         return stack.getOrCreateTag().contains("Ammo") ? stack.getOrCreateTag().getInt("Ammo") : type.mag;
     }
@@ -96,7 +100,10 @@ public class GunItem extends Item {
         for (int i = 0; i < 12; i++) {
             Vec3 d = look.add((level.random.nextDouble() - 0.5) * 0.25,
                     (level.random.nextDouble() - 0.5) * 0.25, (level.random.nextDouble() - 0.5) * 0.25);
-            level.sendParticles(ParticleTypes.FLAME, muzzle.x, muzzle.y, muzzle.z, 0, d.x, d.y, d.z, 0.6);
+            // "true" makes the flames show even with Particles set to Minimal
+            for (net.minecraft.server.level.ServerPlayer viewer : level.players()) {
+                level.sendParticles(viewer, ParticleTypes.FLAME, true, muzzle.x, muzzle.y, muzzle.z, 0, d.x, d.y, d.z, 0.6);
+            }
         }
         if (player.tickCount % 4 == 0) sound(level, player, SoundEvents.FIRECHARGE_USE, 0.4F, 1.0F);
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(type.range))) {
