@@ -16,6 +16,8 @@ import net.minecraftforge.registries.RegistryObject;
 public class FunGuns {
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, "funguns");
 
+    private static final DeferredRegister<EntityType<?>> ENTITIES =
+            DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, "funguns");
     public static final RegistryObject<Item> SCAR = gun("scar_l", GunType.SCAR);
     public static final RegistryObject<Item> AK = gun("ak47", GunType.AK);
     public static final RegistryObject<Item> FLAME = gun("flamethrower", GunType.FLAME);
@@ -26,11 +28,18 @@ public class FunGuns {
     public static final RegistryObject<Item> RED_BALL =
             ITEMS.register("red_ball", () -> new Item(new Item.Properties()));
 
-    private static final DeferredRegister<EntityType<?>> ENTITIES =
-            DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, "funguns");
     public static final RegistryObject<EntityType<RedBall>> RED_BALL_ENTITY = ENTITIES.register("red_ball",
             () -> EntityType.Builder.<RedBall>of(RedBall::new, MobCategory.MISC)
                     .sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10).build("red_ball"));
+
+    public static final RegistryObject<Item> BLASTER = gun("blaster", GunType.BLASTER);
+    public static final RegistryObject<Item> STORMFORGE =
+            ITEMS.register("stormforge", () -> new StormforgeItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> LIGHTNING_ORB =
+            ITEMS.register("lightning_orb", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<EntityType<LightningBall>> LIGHTNING_BALL = ENTITIES.register("lightning_ball",
+            () -> EntityType.Builder.<LightningBall>of(LightningBall::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F).clientTrackingRange(6).updateInterval(5).build("lightning_ball"));
 
     private static RegistryObject<Item> gun(String name, GunType type) {
         return ITEMS.register(name, () -> new GunItem(type, new Item.Properties().stacksTo(1)));
@@ -50,6 +59,8 @@ public class FunGuns {
             event.accept(FLAME);
             event.accept(FREEZE);
             event.accept(SLINGSHOT);
+            event.accept(BLASTER);
+            event.accept(STORMFORGE);
         }
     }
 }

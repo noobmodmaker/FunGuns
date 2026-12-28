@@ -21,9 +21,14 @@ public class ArmRenderer {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || player.isInvisible() || event.getHand() != InteractionHand.MAIN_HAND) return;
         if (player.getMainArm() != HumanoidArm.RIGHT) return;
-        if (!(event.getItemStack().getItem() instanceof GunItem gun) || gun.type() == GunType.FREEZE) return;
-
-        boolean flame = gun.type() == GunType.FLAME;
+        net.minecraft.world.item.Item item = event.getItemStack().getItem();
+        boolean flame = false;
+        if (item instanceof GunItem gun) {
+            if (gun.type() == GunType.FREEZE) return;
+            flame = gun.type() == GunType.FLAME;
+        } else if (!(item instanceof StormforgeItem)) {
+            return;
+        }
         // hand position, then where the arm comes from (x right, y up, z towards you)
         Vector3f rightHand = flame ? new Vector3f(0.26F, -0.52F, -0.55F) : new Vector3f(0.43F, -0.62F, -0.55F);
         Vector3f leftHand = flame ? new Vector3f(0.14F, -0.44F, -1.00F) : new Vector3f(0.30F, -0.50F, -1.15F);

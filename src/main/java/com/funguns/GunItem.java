@@ -118,7 +118,8 @@ public class GunItem extends Item {
 
     private void shoot(ServerLevel level, Player player) {
         boolean freeze = type == GunType.FREEZE;
-        if (freeze) sound(level, player, SoundEvents.GLASS_BREAK, 0.8F, 1.8F);
+        if (type == GunType.BLASTER) sound(level, player, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.5F, 1.8F);
+        else if (freeze) sound(level, player, SoundEvents.GLASS_BREAK, 0.8F, 1.8F);
         else sound(level, player, SoundEvents.FIREWORK_ROCKET_BLAST, 1.0F, type == GunType.AK ? 0.9F : 1.4F);
 
         Vec3 start = player.getEyePosition();
@@ -143,10 +144,38 @@ public class GunItem extends Item {
         }
         ParticleOptions trail = freeze ? ParticleTypes.SNOWFLAKE : ParticleTypes.CRIT;
         double length = end.distanceTo(start);
+        if (type == GunType.BLASTER) {
+            lightning(level, start.add(look.scale(1.2)).add(0, -0.25, 0), end);
+            return;
+        }
         for (double i = 2; i < length; i += freeze ? 0.6 : 2.0) {
             Vec3 p = start.add(look.scale(i));
             level.sendParticles(trail, p.x, p.y - 0.15, p.z, 1, 0, 0, 0, 0);
         }
+    }
+
+    // jagged cyan bolt from the muzzle to whatever was hit
+    private static void lightning(ServerLevel level, Vec3 from, Vec3 to) {
+        net.minecraft.core.particles.DustParticleOptions cyan =
+                new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.1F, 1.0F, 1.0F), 0.7F);
+        int segments = Math.max(1, (int) (from.distanceTo(to) / 2.0));
+        Vec3 last = from;
+        for (int i = 1; i <= segments; i++) {
+            Vec3 next = from.lerp(to, (double) i / segments);
+            if (i < segments) {
+                next = next.add(level.random.nextGaussian() * 0.18, level.random.nextGaussian() * 0.18,
+                        level.random.nextGaussian() * 0.18);
+            }
+            int steps = (int) (last.distanceTo(next) / 0.15) + 1;
+            for (int j = 0; j < steps; j++) {
+                Vec3 p = last.lerp(next, (double) j / steps);
+                for (net.minecraft.server.level.ServerPlayer viewer : level.players()) {
+                    level.sendParticles(viewer, cyan, true, p.x, p.y, p.z, 1, 0, 0, 0, 0);
+                }
+            }
+            last = next;
+        }
+        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, to.x, to.y, to.z, 12, 0.2, 0.2, 0.2, 0.3);
     }
 
     @Override
