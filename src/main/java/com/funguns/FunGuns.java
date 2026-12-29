@@ -41,6 +41,10 @@ public class FunGuns {
             () -> EntityType.Builder.<LightningBall>of(LightningBall::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F).clientTrackingRange(6).updateInterval(5).build("lightning_ball"));
 
+    public static final RegistryObject<EntityType<LaserBeam>> LASER_BEAM = ENTITIES.register("laser_beam",
+            () -> EntityType.Builder.<LaserBeam>of(LaserBeam::new, MobCategory.MISC)
+                    .sized(0.1F, 0.1F).clientTrackingRange(8).updateInterval(20).noSave().build("laser_beam"));
+
     private static RegistryObject<Item> gun(String name, GunType type) {
         return ITEMS.register(name, () -> new GunItem(type, new Item.Properties().stacksTo(1)));
     }
